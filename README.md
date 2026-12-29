@@ -1,6 +1,26 @@
-# Windows Phone 8.1 on the Xiaomi Mi 4
+# Windows Phone 8.1 VN for Xiaomi Mi 4 LTE
 
-Windows Phone 8.1 (Update 1, OS build 8.10.14219) running on a real Xiaomi Mi 4 LTE. Microsoft never released it for this phone: Xiaomi and Microsoft only shipped Windows 10 Mobile.
+This port runs Windows Phone 8.1 Update 1 (build 14234) on a 16 GB Xiaomi Mi 4 LTE with Windows 10 Mobile base firmware. It combines the Vietnamese Lumia 930 system with Mi 4 hardware support. The Windows device name may appear as Lumia 930.
+
+## Start here
+
+- **Install on Windows:** follow the [installation guide](INSTALL-GUIDE.md) and use the numbered `setup-menu.ps1` menu. A prebuilt EDL ZIP can be flashed from Windows without WSL. The menu checks the package, COM port, and backup, and guides the manual flash procedure.
+- **Build from FFUs:** use the Linux build instructions below. The source repository does not include ROMs or device backups.
+- **Back up first:** a full flash overwrites the Data partition. Keep a verified eMMC backup of the exact phone you are working on.
+
+## What has been tested
+
+| Feature | Result |
+| --- | --- |
+| VN build 14234 and first boot | Working on one 16 GB Mi 4 LTE test unit |
+| Windows EDL write and readback | All 29 segments matched on the base VN build |
+| USB MTP and Mass Storage | Confirmed on the test unit |
+| Navigation-key vibration | Working after applying the original Mi 4 button settings to the running system |
+| Packaged haptics image | Build and segment checks passed. A fresh flash of the complete ZIP has not been tested |
+| Call and notification vibration, Wi-Fi, SIM, camera, Bluetooth and charging | Individual results still need confirmation on the VN build |
+| VoLTE and RCS | Not ported |
+
+The upstream screenshots below show the earlier **build 14219**, before the VN 14234 update.
 
 | Start screen | About |
 |---|---|
@@ -8,118 +28,26 @@ Windows Phone 8.1 (Update 1, OS build 8.10.14219) running on a real Xiaomi Mi 4 
 | **Settings** | **More information** |
 | <img src="docs/images/settings.jpg" width="420" alt="Windows Phone 8.1 system settings list on the Mi 4"> | <img src="docs/images/more-info.jpg" width="420" alt="More information page on the Mi 4: Lumia Denim, 2 GB RAM, RM-1045"> |
 
-*Photos of the real phone, with the interface in Vietnamese. The IMEI and MAC address are covered. The phone calls itself a Lumia 930 because the system comes from that ROM.*
+## Build from source
 
-This repository holds the scripts that build the image on your own Linux computer from two ROMs that you supply. It holds no ROM, driver or firmware files.
+Use Linux or Ubuntu on WSL 2 with Python 3, ntfs-3g, mtools, dosfstools and python3-hivex. Reserve approximately 25 GB for build files and another 16 GB for a full backup.
 
-> [!WARNING]
-> This is an early experiment, tested on one phone. Flashing erases everything on it. Make the full backup first; `flash.sh` refuses to flash without one.
+| Input | SHA-1 |
+| --- | --- |
+| Mi 4 `10586.1102.3063.Retail.FFU` | `c93f8f5a46c810b015dbe419674817d33e2237b4` |
+| Lumia 930 VN `RM1045_02540.00019.15236.45007_RETAIL_prod_signed_1020_026996_000-VN.ffu` | `14c2b64b2d96fbadf56b53ee362dd9f82ad11b60` |
 
-## Status
-
-| Part | State |
-|---|---|
-| Boot, first setup, Start screen, Settings | Works |
-| Display at 1080x1920 | Works |
-| Touch | Works in setup and menus |
-| Battery | Level and charging icon show; accuracy and charging speed not checked yet |
-| Wi-Fi | Works |
-| Sound, camera, sensors, Bluetooth | Reported working in general use; no detailed test of each yet |
-| Mobile network, calls | Not confirmed yet |
-| USB connection to a computer | Works: the computer sees the phone and its folders over MTP |
-
-The Windows Phone 8.1 Store is closed, so do not expect to install Store apps.
-
-## How it works
-
-The Mi 4 (Snapdragon 801) and the Lumia 930 (Snapdragon 800) use the same chip family, MSM8974. The Mi 4 Windows 10 Mobile ROM still carries drivers built for the Windows 8.1 driver model. The build takes the operating system from the Lumia and the hardware support from the Mi 4.
-
-```mermaid
-flowchart LR
-  L["Lumia 930 ROM<br/>Windows Phone 8.1"] -->|"system, boot files, user data"| H["Hybrid image"]
-  M["Mi 4 ROM<br/>Windows 10 Mobile"] -->|"vendor drivers, driver registry,<br/>signature catalogs, battery data"| H
-  H --> F["Mi 4<br/>keeps its own bootloader,<br/>modem and IMEI"]
-```
-
-What made it possible, and every change to the image: [docs/how-it-works.md](docs/how-it-works.md).
-
-## What you need
-
-- A Xiaomi Mi 4 LTE with 16 GB storage. The tested phone is the `lte_ct` variant and **already ran Windows 10 Mobile**. The build does not include the Windows bootloader, so a phone on Android must get Windows 10 Mobile first.
-- Linux with about 25 GB free, plus 16 GB for the backup.
-- `ntfs-3g`, `mtools`, `dosfstools`, Python 3, the [hivex](https://libguestfs.org/hivex.3.html) Python bindings and [qdl](https://github.com/linux-msm/qdl).
-- These two ROMs, which `build.sh` checks by SHA-1:
-
-| ROM | File | SHA-1 |
-|---|---|---|
-| Mi 4, Windows 10 Mobile 10586.63 | `10586.63.0115.3063.RTF.Retail.FFU` | `22a175b4e6a48edd32b70e0f8ab06ee81d78805b` |
-| Lumia 930 (RM-1045), 8.10.14219.341 | `RM1045_02540.00019.15234.50006_RETAIL_prod_signed_1012_02699D_000-DE.ffu` | `0519528ec2a9757f54946858afa3d2f248a60a41` |
-
-## Build
-
-On Windows, start with the [numbered setup menu and installation guide](INSTALL-GUIDE.md).
-The menu verifies the package, EDL connection and backup. The flashing
-commands are run separately.
-
-```sh
-./build.sh path/to/mi4.FFU path/to/lumia930.ffu
-```
-
-The result is in `work/flash/`. The build needs no root access and does not touch the phone. It stops if a file, driver signature or registry entry does not check out.
-
-Then copy `prog_emmc_firehose_8974.mbn` from the Mi 4 Windows 10 Mobile package to `work/flash/`.
-
-### Experimental Vietnamese ROM build
-
-Use `--experimental-vn` for the local pair consisting of Mi 4
-`10586.1102.3063.Retail.FFU` and Lumia 930 firmware
-`02540.00019.15236.45007` (VN, build 14234). The option checks both
-file hashes and the proposed partition layout before extracting the images.
-
-```sh
-bash build.sh --experimental-vn \
+```bash
+MI4_INCLUDE_TOUCH_BUTTONS=1 bash build.sh --experimental-vn \
   "/path/to/10586.1102.3063.Retail.FFU" \
   "/path/to/RM1045_02540.00019.15236.45007_RETAIL_prod_signed_1020_026996_000-VN.ffu" \
   work-vn
 ```
 
-The local VN build completed and booted on the tested Mi 4. The Windows
-flash readback matched all 29 written segments. The separate haptics
-configuration was then applied to the running installation and key
-vibration was confirmed. A build including that configuration was exported
-and verified by hash. A fresh flash of the packaged haptics build has not
-been tested.
+In WSL, set `MI4_WSL_MOUNT=1` as well if using the mount workflow that calls sudo. The output is in `work-vn/flash/`. Copy the original Mi 4 `prog_emmc_firehose_8974.mbn` there for the Linux flashing workflow. The default build mode still supports the original FFU pair from the upstream project.
 
-See the [Windows installation guide](INSTALL-GUIDE.md) for the numbered
-PowerShell setup menu, backup verification, and the Windows flashing workflow.
+See [how the port works](docs/how-it-works.md) and the [installation guide](INSTALL-GUIDE.md). Report the Mi 4 variant, ROM build and steps to reproduce when filing an issue.
 
-## Flash
+## Credit and license
 
-1. Charge the phone and turn it off.
-2. Hold **Volume Down + Power** to enter EDL mode, then connect USB. The screen stays black, and the computer sees USB device `05c6:9008`.
-3. Back up the whole phone. This took 17 minutes on the tested phone.
-
-   ```sh
-   ./flash.sh backup
-   ```
-
-4. Flash. The script reads everything back and compares it before it restarts the phone.
-
-   ```sh
-   ./flash.sh flash
-   ```
-
-To go back, enter EDL mode and run `./flash.sh restore`. The restore command has only had a dry run so far, not a run on a phone.
-
-> [!CAUTION]
-> The backup holds your personal data and the phone's IMEI. Never upload or share it.
-
-During setup, choose custom settings, turn off automatic updates and skip the Microsoft account. Updates made for the Lumia could replace the Mi 4 drivers.
-
-## Contributing
-
-Test reports help most: open an issue with your Mi 4 variant and what works. Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/).
-
-## Legal
-
-The scripts are under the [MIT license](LICENSE). Windows Phone, Lumia and Xiaomi are trademarks of their owners. This project is not affiliated with Microsoft, Nokia, Xiaomi or Qualcomm. Do not post ROM files or built images here.
+Based on [namvunhatle/mi4-wp81](https://github.com/namvunhatle/mi4-wp81). Scripts are available under the [MIT license](LICENSE). Windows Phone, Lumia and Xiaomi are trademarks of their owners.

@@ -50,5 +50,5 @@ flowchart TD
 ## Known gaps
 
 - New files get an "Everyone: full control" permission, because ntfs-3g could not read the permission table of these volumes. Replaced files keep their original permission.
-- The IMS (VoLTE), RCS and Xiaomi vibrate-key services of the Mi 4 ROM are left out.
+- IMS (VoLTE), RCS and the Xiaomi vibrate-key service are left out. The VN haptics build restores the original Mi 4 button configuration. Key vibration worked when those settings were applied to the running phone.
 - Nokia services that depend on Nokia hardware are removed or turned off.
