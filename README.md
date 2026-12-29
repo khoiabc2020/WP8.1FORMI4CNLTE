@@ -4,6 +4,9 @@ This port runs Windows Phone 8.1 Update 1 (build 14234) on a 16 GB Xiaomi Mi 4 L
 
 ## Start here
 
+See the [full walkthrough](docs/mi4-vn-walkthrough.md) for the Windows
+backup, flash, readback, and navigation-key fix used on the test phone.
+
 - **Install on Windows:** follow the [installation guide](INSTALL-GUIDE.md) and use the numbered `setup-menu.ps1` menu. A prebuilt EDL ZIP can be flashed from Windows without WSL. The menu checks the package, COM port, and backup, and guides the manual flash procedure.
 - **Build from FFUs:** use the Linux build instructions below. The source repository does not include ROMs or device backups.
 - **Back up first:** a full flash overwrites the Data partition. Keep a verified eMMC backup of the exact phone you are working on.

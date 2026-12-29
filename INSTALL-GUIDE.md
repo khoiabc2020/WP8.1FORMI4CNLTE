@@ -1,5 +1,8 @@
 # Windows installation guide
 
+For the exact commands and the complete procedure used on the test phone,
+see the [detailed Mi 4 VN walkthrough](docs/mi4-vn-walkthrough.md).
+
 This port was tested on a 16 GB Mi 4 LTE that already ran Windows 10 Mobile. Check the hardware variant before proceeding. The Lumia 930 version shown by Windows comes from the donor OS.
 
 ## Get the files
